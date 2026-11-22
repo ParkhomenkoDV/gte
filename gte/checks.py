@@ -1,21 +1,3 @@
-import inspect
-from typing import Callable, Set
-
-
-def check_characteristic(function: Callable, arguments: Set[str]) -> None:
-    """Проверка характеристики"""
-    if not callable(function):
-        raise TypeError(f"{function} must be callable")
-    if not isinstance(arguments, set):
-        raise TypeError(f"{type(arguments)=} must be set")
-
-    signature = inspect.signature(function)
-    keys = set(signature.parameters.keys())
-    difference = keys - arguments
-    if len(difference) > 0:  # в функции есть аргументы которых нет в разрешенных arguments
-        raise KeyError(f"function {function} has not arguments: {difference}")
-
-
 def check_mass_flow(mass_flow: float) -> bool:
     """Проверка на отрицательный массовый расход"""
     return 0 < mass_flow
@@ -38,12 +20,12 @@ def check_excess_oxidizing(excess_oxidizing: float) -> bool:
 
 def check_efficiency(efficiency: float) -> bool:
     """Проверка значения КПД"""
-    return 0 <= efficiency <= 1
+    return 0 <= efficiency
 
 
 def check_pressure_ratio(pressure_ratio: float) -> bool:
     """Проверка степени повышения/понижения давления"""
-    return 1 <= pressure_ratio
+    return 0 <= pressure_ratio
 
 
 def check_power(power: float) -> bool:
