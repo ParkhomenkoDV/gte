@@ -15,7 +15,7 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown",  # если long_description = .md
     author="Daniil Andryushin",
-    author_email="",
+    author_email="parkho.m.enko@mail.ru",
     url="https://github.com/ParkhomenkoDV/gte.git",
     packages=find_packages(),
     python_requires=">=3.9",
