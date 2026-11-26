@@ -1,0 +1,42 @@
+{
+    "rf":"rotation_frequency", 
+     
+    "l":"thermal_conductivity", 
+    "hc":"heat_capacity",  
+    "hcp":"heat_capacity_pressure", 
+    "hcv":"heat_capacity_volume",  
+    "k":"adiabatic_index", 
+    "gc":"gas_const",  
+    "eo":"excess_oxidizing", 
+    "m":"mass",  
+    "v":"volume", 
+    "power":"power", 
+    "force":"force", 
+
+    "T":"static_temperature", 
+    "P":"static_pressure",  
+    "D":"static_density",  
+
+    "TT":"total_temperature", 
+    "PP":"total_pressure", 
+    "DD":"total_density", 
+
+    "ss":"sound_speed", 
+    "ss_critical":"critical_sound_speed", 
+    "c":"absolute_velocity", 
+    "u":"portable_velocity", 
+    "w":"relative_velocity",  
+
+    "titi":"total_temperature_ratio", 
+    "ti":"static_temperature_ratio", 
+    "pipi":"total_pressure_ratio", 
+    "pi":"static_pressure_ratio",
+    "didi":"total_density_ratio",
+    "di":"density_ratio",  
+
+    "Mach":"mach_number",  
+    "Nu":"nusselt_number", 
+
+    "efficiency":"efficiency",  
+    "effeff":"total_efficiency" 
+}
