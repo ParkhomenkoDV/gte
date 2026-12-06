@@ -1,12 +1,16 @@
+import json
 from abc import ABC, abstractmethod
 from collections.abc import Generator
 from itertools import product
 from typing import Any
 
+from numpy import isnan
 from substance import Substance
 from thermodynamics import adiabatic_index, critical_sonic_velocity
 
 try:  # Попытка относительного импорта для удаленного пакета
+    from ..checks import check_efficiency, check_excess_oxidizing, check_mass_flow, check_power, check_pressure, check_pressure_ratio, check_temperature
+    from ..config.config import EPSREL
     from ..config.config import parameters as gtep
     from ..errors import SUBSTANCE_ATTRIBUTE_ERROR, TYPE_ERROR
     from ..utils.utils import Function, Solvable
@@ -16,41 +20,42 @@ except ImportError:  # Резервный абсолютный импорт дл
 
     sys.path.insert(0, os.getcwd())
 
+    from gte.checks import check_efficiency, check_excess_oxidizing, check_mass_flow, check_power, check_pressure, check_pressure_ratio, check_temperature
+    from gte.config.config import EPSREL
     from gte.config.config import parameters as gtep
     from gte.errors import SUBSTANCE_ATTRIBUTE_ERROR, TYPE_ERROR
     from gte.utils.utils import Function, Solvable
 
 
 class Node(ABC):
-    """Абстрактный базовый класс узла ГТД
+    """
+    Абстрактный базовый класс узла ГТД
 
     Attributes:
         class:
             variables: Кортеж названий переменных узла
-            n_vars: Количество необходимых параметров для решения
         object:
             name: Имя узла
             parameters: Словарь с параметрами узла
+            requirements: Требования к потоку
     """
 
     variables: tuple[str, ...]  # переменные узла
+    N_INLETS, N_OUTLETS = -1, -1
 
-    __slots__ = (
-        "name",
-        "parameters",
-        "requirements",  # требования к потоку
-    )
+    __slots__ = ("name", "parameters", "requirements")
 
-    def __init__(self, parameters: dict[str, float], name: str = "node") -> None:
+    def __init__(self, name: str, parameters: dict[str, float]) -> None:
         """Инициализация объекта узла ГТД"""
-        self.parameters: dict[str, float] = parameters
         self.name: str = name
-        self.requirements = []
+        self.parameters: dict[str, float] = parameters
+        self.requirements: list = []
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}={self.name}"
 
-    def __setattr__(self, name, value) -> None:
+    def __setattr__(self, name: str, value) -> None:
+        """Валидации цстановки аттрибутов"""
         if name == "name":
             if not isinstance(value, str):
                 raise TypeError(TYPE_ERROR.format(f"type({name})={type(value)}", str))
@@ -62,47 +67,76 @@ class Node(ABC):
                     raise ValueError(f"{parameter=} not in {self.variables}")
                 if not isinstance(v, (float, int, tuple, list)):
                     raise TypeError(TYPE_ERROR.format(f"type(value)={type(v)}", "numeric"))
+        elif name == "requirements":
+            if not isinstance(value, list):
+                raise TypeError(TYPE_ERROR.format(f"type({name})={type(value)}", list))
+            for requirement in value:
+                if not isinstance(requirement, dict):
+                    raise TypeError(TYPE_ERROR.format(f"type(requirement)={type(v)}", dict))
         super().__setattr__(name, value)
 
     def __delattr__(self, name: str) -> None:
         if name == "name":
             self.name = self.__class__.__name__
-        elif name == "characteristic":
-            raise AttributeError("deleting characteristic is prohibited!")
+        elif name == "parameters":
+            self.parameters = {}
+        elif name == "requirements":
+            self.requirements = []
         else:
             super().__delattr__(name)
 
-    # TODO
-    def add_requirement(self, is_inlet: bool, idx_substance: int, parameter: str, value: float) -> None:
-        """Добавление требований к узлу"""
-        self.requirements.append({"is_inlet": is_inlet, "idx_substance": idx_substance, "parameter": parameter, "value": value})
+    @classmethod
+    def get_inlets(cls, substances: tuple[Substance]) -> tuple[Substance]:
+        """Отбор необходимого количества входных веществ"""
+        if not isinstance(substances, (tuple, list)):
+            raise TypeError(TYPE_ERROR.format(f"{type(substances)=}", tuple))
+        if len(substances) != cls.N_INLETS:
+            raise ValueError(f"len(inlets)={len(substances)} must be = {cls.N_INLETS}")
+
+        return tuple(substances[: cls.N_INLETS])
 
     @classmethod
-    def _equations(cls, x: tuple[float], args: dict[str, Any]) -> tuple[float, ...]:
+    def get_outlets(cls, substances: tuple[Substance]) -> tuple[Substance]:
+        """Отбор необходимого количества выходных веществ"""
+        if not isinstance(substances, (tuple, list)):
+            raise TypeError(TYPE_ERROR.format(f"{type(substances)=}", tuple))
+        if len(substances) != cls.N_OUTLETS:
+            raise ValueError(f"len(outlets)={len(substances)} must be = {cls.N_OUTLETS}")
+
+        return tuple(substances[: cls.N_OUTLETS])
+
+    def add_requirement(self, idx_substance: int, parameter: str, value: float) -> None:
+        """Добавление требований к узлу"""
+        if not (0 <= idx_substance <= self.N_OUTLETS):
+            raise ValueError(f"{idx_substance} must be in [0, {self.N_OUTLETS}]")
+        if parameter not in gtep.parameters:
+            raise ValueError(f"{parameter=} not in {gtep.parameters=}")
+        if not isinstance(value, (int, float)):
+            raise TypeError(TYPE_ERROR.format(f"type(value)={type(value)}", "numeric"))
+
+        self.requirements.append({"idx_substance": idx_substance, "parameter": parameter, "value": value})
+
+    @classmethod
+    def _equations(cls, x: tuple[float], kwargs: dict[str, Any]) -> tuple[float, ...]:
         """Система уравнений"""
         return ()
 
     @property
-    def n_vars(self) -> int:
-        """Необходимое количество параметров для решения"""
-        return len(self._equations([], {}))
-
-    @property
     def is_solvable(self) -> Solvable:
         """Проверка возможности решения"""
-        dif = abs(self.n_vars - len(self.parameters))
-        if len(self.parameters) < self.n_vars:
-            return Solvable(f"need to add {dif} parameters")
-        elif len(self.parameters) > self.n_vars:
-            return Solvable(f"need to delete {dif} parameters")
+        # Количество неизветсных = количество уравнений + колиество требований + количество известных
+        dif = len(self.variables) - len(self._equations([], {})) - len(self.requirements) - len(self.parameters)
+
+        if dif > 0:
+            return Solvable(f"need to add {dif} parameters or requirements or equations")
+        elif dif < 0:
+            return Solvable(f"need to delete {dif} parameters or requirements or equations")
         else:
             return Solvable("")
 
     @classmethod
     def generator(cls, **parameters) -> Generator:
         """Генератор решаемых узлов"""
-        if len(parameters) != cls.n_vars:
-            raise ArithmeticError(f"{len(parameters)=} must be equal {cls.n_vars=}")
         for parameter, values in parameters.items():
             if parameter not in cls.variables:
                 raise KeyError(f"{parameter=} not in {cls.variables}")
@@ -115,7 +149,11 @@ class Node(ABC):
         values = tuple(parameters[key] for key in keys)
         for name, combination in enumerate(product(*values)):
             params = dict(zip(keys, combination))
-            yield cls(params, f"{name}")
+            node = cls(f"{name}", params)
+            solvable = node.is_solvable
+            if not solvable:
+                raise ArithmeticError(solvable.reason)
+            yield node
 
     @staticmethod
     def validate_substance(substance: Substance) -> None:
@@ -142,23 +180,6 @@ class Node(ABC):
                 if arg not in tdp_keys:
                     raise KeyError(f"{function=} {arg=} not in {tdp_keys}")
 
-    @classmethod
-    @abstractmethod
-    def predict(cls, parameters: dict[str, float | int], inlets: list[Substance]) -> tuple[dict[str, float], tuple[Substance]]:
-        """Начальные приближения"""
-        raise NotImplementedError
-
-    @classmethod
-    @abstractmethod
-    def calculate(cls, parameters: dict[str, float | int] | None = None, *inlets: list[Substance]) -> tuple[Substance]:
-        """Термодинамический расчет узла по уравнениям _equations"""
-        # валидация входных параметров
-        # расчет входных параметров
-        # расчет параметров узла
-        # расчет выходных параметров
-        # вывод выходных параметров
-        raise NotImplementedError
-
     @staticmethod
     def calculate_substance(substance: Substance) -> Substance:
         """Расчет термодинамических параметров вещества по массе, температуре, давлению"""
@@ -172,14 +193,81 @@ class Node(ABC):
 
         return substance
 
-    @classmethod
     @abstractmethod
-    def validate(cls) -> dict[int, float]:
-        """Валиация найденного решения по уравнениям _equations"""
+    def predict(self, inlets: tuple[Substance]) -> tuple[dict[str, float], tuple[Substance]]:
+        """Начальные приближения параметров узла"""
         raise NotImplementedError
 
-    @classmethod
     @abstractmethod
-    def check_real(cls) -> str:
-        """Проверка на физичность"""
+    def calculate(self, inlets: tuple[Substance]) -> tuple[dict[str, float], tuple[Substance]]:
+        """Термодинамический расчет узла по уравнениям _equations"""
         raise NotImplementedError
+
+    def validate(self, parameters: dict[str:float], inlets: tuple[Substance], outlets: tuple[Substance], epsrel: float = EPSREL) -> dict[int, float]:
+        """Валиация найденного решения по уравнениям _equations"""
+        x0 = tuple(parameters.values())
+        args = {
+            "inlets": self.get_inlets(inlets)[: self.N_INLETS],
+            "outlets": self.get_outlets(outlets)[: self.N_OUTLETS],
+            **parameters,
+        }
+
+        result: dict[int, float] = {}
+        for i, null in enumerate(self._equations(x0, args)):
+            if isnan(null) or abs(null) > epsrel:
+                result[i] = null
+
+        return result
+
+    def check_real(self, inlets: tuple[Substance], outlets: tuple[Substance]) -> str:
+        """Проверка на физичность"""
+        if gtep.effeff in self.parameters and not check_efficiency(self.parameters[gtep.effeff]):
+            return f"{self.parameters[gtep.effeff]}"
+        if gtep.pipi in self.parameters and not check_pressure_ratio(self.parameters[gtep.pipi]):
+            return ""
+        if gtep.power in self.parameters and not check_power(self.parameters[gtep.power]):
+            return ""
+
+        for i, substance in enumerate(inlets):
+            if not check_mass_flow(substance.parameters[gtep.m]):
+                return f"inlet[{i}] {gtep.m} {substance.parameters[gtep.m]}"
+            if not check_temperature(substance.parameters[gtep.TT]):
+                return f"inlet[{i}] {gtep.TT} {substance.parameters[gtep.TT]}"
+            if not check_pressure(substance.parameters[gtep.PP]):
+                return f"inlet[{i}] {gtep.PP} {substance.parameters[gtep.PP]}"
+            if gtep.eo in substance.parameters and not check_excess_oxidizing(substance.parameters[gtep.eo]):
+                return f"inlet[{i}] {gtep.eo} {substance.parameters[gtep.eo]}"
+        for i, substance in enumerate(outlets):
+            if not check_mass_flow(substance.parameters[gtep.m]):
+                return f"outlet[{i}] {gtep.m} {substance.parameters[gtep.m]}"
+            if not check_temperature(substance.parameters[gtep.TT]):
+                return f"outlet[{i}] {gtep.TT} {substance.parameters[gtep.TT]}"
+            if not check_pressure(substance.parameters[gtep.PP]):
+                return f"outlet[{i}] {gtep.PP} {substance.parameters[gtep.PP]}"
+            if gtep.eo in substance.parameters and not check_excess_oxidizing(substance.parameters[gtep.eo]):
+                return f"outlet[{i}] {gtep.eo} {substance.parameters[gtep.eo]}"
+
+        return ""
+
+    def to_dict(self) -> dict:
+        return {
+            "name": self.name,
+            "parameters": self.parameters,
+            "requirements": self.requirements,
+        }
+
+    def dump(self, file_name: str) -> None:
+        """Экспорт"""
+        with open(file_name, mode="w", encoding="utf-8") as file:
+            json.dump(self.to_dict(), file, ensure_ascii=False, indent=4)
+
+    @classmethod
+    def load(cls, file_name: str):
+        """Импорт"""
+        with open(file_name, "r", encoding="utf-8") as file:
+            data = json.load(file)
+
+        node = cls(name=data.name, parameters=data.parameters)
+        node.requirements = data.requirements
+
+        return node
