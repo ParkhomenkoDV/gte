@@ -36,8 +36,8 @@ class Rotor(Node):
         """
         (ti* - 1) * eff* = pi* ** ((k-1) / k) - 1
         """
-        if 0 == len(x):
-            return [nan]
+        if len(x) == 0:
+            return (nan,)
         effeff, titi, pipi = kwargs.get(gtep.effeff, x[0]), kwargs.get(gtep.titi, x[0]), kwargs.get(gtep.pipi, x[0])
         inlet, outlet = kwargs["inlets"][cls.N_INLETS - 1], kwargs["outlets"][cls.N_OUTLETS - 1]
 
@@ -50,7 +50,7 @@ class Rotor(Node):
         hcp, _ = integral_average(inlet.functions[gtep.hcp], **ranges)
         k = adiabatic_index(gc, hcp)
 
-        return (((titi - 1) * effeff) - (1 + (pipi ** ((k - 1) / k) - 1)),)
+        return ((titi - 1) * effeff - (pipi ** ((k - 1) / k) - 1),)
 
     def predict(self, inlets: tuple[Substance]) -> tuple[dict[str, float], tuple[Substance]]:
         """Начальные приближения"""
@@ -117,12 +117,12 @@ class Rotor(Node):
 
         result = root(self._equations, x0, args, method="hybr")
 
-        outlet.parameters[gtep.TT], outlet.parameters[gtep.PP] = inlet.parameters[gtep.TT] * self.parameters.get(gtep.titi, float(result.x[0])), inlet.parameters[gtep.PP] * self.parameters.get(gtep.pipi, float(result.x[0]))
-        outlet = Node.calculate_substance(outlet)
+        effeff = self.parameters.get(gtep.effeff, float(result.x[0]))
+        titi = self.parameters.get(gtep.titi, float(result.x[0]))
+        pipi = self.parameters.get(gtep.pipi, float(result.x[0]))
 
-        effeff = self.parameters.get(gtep.effeff, self.total_efficiency(inlets, [outlet]))
-        titi = self.parameters.get(gtep.titi, self.total_temperature_ratio(inlets, [outlet]))
-        pipi = self.parameters.get(gtep.pipi, self.total_pressure_ratio(inlets, [outlet]))
+        outlet.parameters[gtep.TT], outlet.parameters[gtep.PP] = inlet.parameters[gtep.TT] * titi, inlet.parameters[gtep.PP] * pipi
+        outlet = Node.calculate_substance(outlet)
 
         return {
             gtep.effeff: effeff,
@@ -199,10 +199,13 @@ if __name__ == "__main__":
 
         vars, outlets = r.calculate(test_case["inlets"])
 
+        for inlet in test_case["inlets"]:
+            for k, v in inlet.parameters.items():
+                print(f"{k:25}: {v:.4f}")
+        print(vars)
         for outlet in outlets:
             for k, v in outlet.parameters.items():
                 print(f"{k:25}: {v:.4f}")
-        print(vars)
 
         print(f"{r.validate(vars, test_case["inlets"], outlets) = }")
         print(f"{r.check_real(test_case["inlets"], outlets) = }")
