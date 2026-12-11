@@ -115,29 +115,29 @@ exhaust = Substance(
 
 # Узлы
 
-lpc1 = Rotor({gtep.effeff: 0.85, gtep.pipi: 6}, name="compressor")
-lpc2 = Rotor({gtep.effeff: 0.85, gtep.pipi: 6}, name="compressor")
-mpc = Rotor({gtep.effeff: 0.85, gtep.pipi: 6}, name="compressor")
-hpc = Rotor({gtep.effeff: 0.85, gtep.pipi: 6}, name="compressor")
+lpc1 = Rotor("compressor", {gtep.effeff: 0.85, gtep.pipi: 6})
+lpc2 = Rotor("compressor", {gtep.effeff: 0.85, gtep.pipi: 6})
+mpc = Rotor("compressor", {gtep.effeff: 0.85, gtep.pipi: 6})
+hpc = Rotor("compressor", {gtep.effeff: 0.85, gtep.pipi: 6})
 
-cc = Burner({gtep.efficiency: 0.99, gtep.pipi: 0.95}, name="burner")
-fc = Burner({gtep.efficiency: 0.99, gtep.pipi: 0.95}, name="burner")
+cc = Burner("burner", {gtep.efficiency: 0.99, gtep.pipi: 0.95})
+fc = Burner("burner", {gtep.efficiency: 0.99, gtep.pipi: 0.95})
 
-hpt = Rotor({gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3}, name="turbine")
-mpt = Rotor({gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3}, name="turbine")
-lpt = Rotor({gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3}, name="turbine")
+hpt = Rotor("turbine", {gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3})
+mpt = Rotor("turbine", {gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3})
+lpt = Rotor("turbine", {gtep.effeff: 1 / 0.9, gtep.pipi: 1 / 3})
 
-n1 = Nozzle({gtep.efficiency: 0.98, gtep.pipi: 1 / 1.8}, "nozzle")
-n2 = Nozzle({gtep.efficiency: 0.98, gtep.pipi: 1 / 1.8}, "nozzle")
+n1 = Nozzle("nozzle", {gtep.efficiency: 0.98, gtep.pipi: 1 / 1.8})
+n2 = Nozzle("nozzle", {gtep.efficiency: 0.98, gtep.pipi: 1 / 1.8})
 
-c2 = Channel({}, name="channel")
-c_cool = Channel({}, name="channel")
+c2 = Channel("channel", {})
+c_cool = Channel("channel", {})
 
 s = Splitter({"splits": (0.5, 0.5)}, name="splitter")
 s_cool = Splitter({"splits": (0.95, 0.05)}, name="splitter")
 
-j = Joiner({}, name="joiner")
-j_cool = Joiner({}, name="joiner")
+j = Joiner("joiner", {})
+j_cool = Joiner("joiner", {})
 
 # Двигатели
 
