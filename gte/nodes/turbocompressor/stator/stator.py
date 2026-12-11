@@ -12,5 +12,5 @@ except ImportError:
 class Stator:
     """Статор"""
 
-    def __init__(self, parameters: dict[str, float], name: str = "Stator"):
-        Node.__init__(self, parameters, name)
+    def __init__(self, name: str, parameters: dict[str, float]):
+        Node.__init__(self, name, parameters)
