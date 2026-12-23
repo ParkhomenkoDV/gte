@@ -399,15 +399,14 @@ class GTE:
         """sum(Compressor.power) = sum(Turbine.power)"""
 
         inlet, fuel = args["inlet"], args.get("fuel")
-        prediction = args["prediction"]
 
         i = 0
-        for node, prediction in prediction.items():
+        for node, prediction in args["prediction"].items():
             for parameter in prediction:
                 node.parameters[parameter] = float(x0[i])
                 i += 1
 
-        vars, substances = self.calculate(inlet, fuel)
+        vars, _ = self.calculate(inlet, fuel)
 
         power_balances: list[float] = [0] * len(self.__shafts)
         # Расчет баланса мощностей по каждому валу
