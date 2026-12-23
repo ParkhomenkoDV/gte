@@ -3,11 +3,8 @@ package nodes
 import su "github.com/ParkhomenkoDV/substance/substance"
 
 type Noder interface {
-	IsSolvable() bool
 	Predict([]su.Substance) []su.Substance
 	Calculate([]su.Substance) ([]su.Substance, error)
-	Validate()
-	IsReal()
 	Equations() []float64
 }
 
@@ -17,6 +14,14 @@ type Node struct {
 	Parameters        Parameterser  `doc:"Параметры узла"`
 	NInlets, NOutlets uint          `doc:"Количество входящих/выходящих потоков"`
 	Requirements      []Requirement `doc:"Требования к потоку"`
+}
+
+func (n *Node) Imbalance() int {
+	return 0
+}
+
+func (n *Node) IsSolvable() bool {
+	return false
 }
 
 // Отбор необходимого количества входных веществ.
@@ -39,7 +44,15 @@ func (n *Node) AddRequirement(idx_substance int, parameter string, value float64
 		})
 }
 
+func (n *Node) Validate() {
+
+}
+
+func (n *Node) IsReal() bool {
+	return false
+}
+
 // Генератор решаемых узлов.
-func (n *Node) New() {
+func (n *Node) Generate() {
 
 }
