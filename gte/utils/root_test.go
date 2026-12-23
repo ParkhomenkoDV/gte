@@ -29,7 +29,7 @@ func TestRosenbrock(t *testing.T) {
 	expected := []float64{1.0, 1.0}
 	tolerance := 1e-6
 
-	for i := 0; i < len(result); i++ {
+	for i := range result {
 		if math.Abs(result[i]-expected[i]) > tolerance {
 			t.Errorf("Result[%d] = %f, expected %f", i, result[i], expected[i])
 		}
@@ -46,7 +46,7 @@ func TestZeroSolution(t *testing.T) {
 	expected := []float64{0.0, 0.0}
 	tolerance := 1e-6
 
-	for i := 0; i < len(result); i++ {
+	for i := range result {
 		if math.Abs(result[i]-expected[i]) > tolerance {
 			t.Errorf("Result[%d] = %f, expected %f", i, result[i], expected[i])
 		}

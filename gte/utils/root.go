@@ -36,7 +36,7 @@ type function func(x []float64) []float64
 
 // returns the Euclidean norm of a vector.
 func enorm(n int, x []float64) (value float64) {
-	for i := 0; i < n; i++ {
+	for i := range n {
 		value += x[i] * x[i]
 	}
 	return math.Sqrt(value)
@@ -49,7 +49,7 @@ func qrfac(m, n int, a []float64, lda int, pivot bool, ipvt []int, lipvt int, rd
 	// compute the initial column norms and initialize sveral arrays
 	wa := make([]float64, n)
 
-	for j := 0; j < n; j++ {
+	for j := range n {
 		acnorm[j] = enorm(m, a[j*lda:])
 		rdiag[j] = acnorm[j]
 		wa[j] = rdiag[j]
@@ -59,15 +59,12 @@ func qrfac(m, n int, a []float64, lda int, pivot bool, ipvt []int, lipvt int, rd
 		}
 	}
 
-	//reduce A to R with Householder transformations
-	minmn = n
-	if m < n {
-		minmn = m
-	}
+	// reduce A to R with Householder transformations
+	minmn = min(m, n)
 
 	for j := 0; j < minmn; j++ {
 		if pivot {
-			//bring the column of largest norm into the pivot position
+			// bring the column of largest norm into the pivot position
 			kmax = j
 			for k := j; k < n; k++ {
 				if rdiag[kmax] < rdiag[k] {
@@ -76,7 +73,7 @@ func qrfac(m, n int, a []float64, lda int, pivot bool, ipvt []int, lipvt int, rd
 			}
 
 			if kmax != j {
-				for i := 0; i < m; i++ {
+				for i := range m {
 					temp := a[j*lda]
 					a[i+j*lda] = a[i+kmax*lda]
 					a[i+kmax*lda] = temp
@@ -136,7 +133,7 @@ func fdjac1(fn function, n int, x []float64, fvec []float64, fjac []float64, ldf
 
 	// computation of dense approximate jacobian
 	if n <= msum {
-		for j := 0; j < n; j++ {
+		for j := range n {
 			temp := x[j]
 			h := eps * math.Abs(temp)
 
@@ -148,13 +145,13 @@ func fdjac1(fn function, n int, x []float64, fvec []float64, fjac []float64, ldf
 			wa1 = fn(x)
 			x[j] = temp
 
-			for i := 0; i < n; i++ {
+			for i := range n {
 				fjac[i+j*ldfjac] = (wa1[i] - fvec[i]) / h
 			}
 		}
 	} else {
 		// computation of a banded approximate jacobian
-		for k := 0; k < msum; k++ {
+		for k := range msum {
 			for j := k; j < n; j += msum {
 				wa2[j] = x[j]
 				h := eps * math.Abs(wa2[j])
@@ -173,7 +170,7 @@ func fdjac1(fn function, n int, x []float64, fvec []float64, fjac []float64, ldf
 					h = eps
 				}
 
-				for i := 0; i < n; i++ {
+				for i := range n {
 					if j-mu <= i && i <= j+ml {
 						fjac[i+j*ldfjac] = (wa1[i] - fvec[i]) / h
 					} else {
@@ -220,7 +217,7 @@ func dogleg(n int, r []float64, diag []float64, qtb []float64, delta float64, x 
 	}
 
 	// test whether the Gauss-Newton direction is acceptable
-	for j := 0; j < n; j++ {
+	for j := range n {
 		wa1[j] = 0.0
 		wa2[j] = diag[j] * x[j]
 	}
@@ -234,7 +231,7 @@ func dogleg(n int, r []float64, diag []float64, qtb []float64, delta float64, x 
 	// Calculate the scaled gradient direction
 	l := 0
 	valueR := 0.0
-	for j := 0; j < n; j++ {
+	for j := range n {
 		temp := qtb[j]
 		for i := j; i < n; i++ {
 			if l == 0 {
@@ -260,12 +257,12 @@ func dogleg(n int, r []float64, diag []float64, qtb []float64, delta float64, x 
 
 	// calculate the point along the scaled gradient at which the quadratic is minimized
 	if gnorm != 0.0 {
-		for j := 0; j < n; j++ {
+		for j := range n {
 			wa1[j] = (wa1[j] / gnorm) / diag[j]
 		}
 
 		l := 0
-		for j := 0; j < n; j++ {
+		for j := range n {
 			sum := 0.0
 			for i := j; i < n; i++ {
 				sum = sum + r[l]*wa1[i]
@@ -289,7 +286,7 @@ func dogleg(n int, r []float64, diag []float64, qtb []float64, delta float64, x 
 
 	// form appropriate convex combination of the Gauss-Newton direction and the sclaed gradient direction
 	temp := (1.0 - alpha) * min(sgnorm, delta)
-	for j := 0; j < n; j++ {
+	for j := range n {
 		x[j] = temp*wa1[j] + alpha*x[j]
 	}
 }
@@ -450,11 +447,7 @@ func qform(m, n int, q []float64, ldq int) {
 	var minmn int
 
 	// zero out the upper triangle of Q in the first min(M,N) columns
-	if m < n {
-		minmn = m
-	} else {
-		minmn = n
-	}
+	minmn = min(m, n)
 
 	for j := 1; j < minmn; j++ {
 		for i := 0; i <= j-1; i++ {
@@ -464,7 +457,7 @@ func qform(m, n int, q []float64, ldq int) {
 
 	// initialize remaning columns to those of the identity matrix
 	for j := n; j < m; j++ {
-		for i := 0; i < m; i++ {
+		for i := range m {
 			q[i+j*ldq] = 0.0
 		}
 		q[j+j*ldq] = 1.0
@@ -524,11 +517,7 @@ func hybrd(fn function, x, diag, fjac, r, qtf, wa1, wa2, wa3, wa4 []float64) int
 	fnorm := enorm(n, vec)
 
 	// determine the number of calls to FCN needed to compute the jacobian matrix
-	if ml+mu+1 < n {
-		msum = ml + mu + 1
-	} else {
-		msum = n
-	}
+	msum = min(ml+mu+1, n)
 
 	// initialize iteration counter and monitors
 	iter := 1
@@ -565,11 +554,11 @@ func hybrd(fn function, x, diag, fjac, r, qtf, wa1, wa2, wa3, wa4 []float64) int
 		}
 
 		// Form Q' * FVEC and store in QTF
-		for i := 0; i < n; i++ {
+		for i := range n {
 			qtf[i] = vec[i]
 		}
 
-		for j := 0; j < n; j++ {
+		for j := range n {
 			if fjac[j+j*ldfjac] != 0.0 {
 				sum := 0.0
 				for i := j; i < n; i++ {
@@ -678,7 +667,7 @@ func hybrd(fn function, x, diag, fjac, r, qtf, wa1, wa2, wa3, wa4 []float64) int
 
 			// on successful iteration, update X, FVEC and their norms
 			if p0001 <= ratio {
-				for j := 0; j < n; j++ {
+				for j := range n {
 					x[j] = wa2[j]
 					wa2[j] = diag[j] * x[j]
 					vec[j] = wa4[j]
@@ -727,9 +716,9 @@ func hybrd(fn function, x, diag, fjac, r, qtf, wa1, wa2, wa3, wa4 []float64) int
 			}
 
 			// calculate the rank one modification to the jacobian and update QTF if necessary
-			for j := 0; j < n; j++ {
+			for j := range n {
 				sum := 0.0
-				for i := 0; i < n; i++ {
+				for i := range n {
 					sum = sum + fjac[i+j*ldfjac]*wa4[i]
 				}
 

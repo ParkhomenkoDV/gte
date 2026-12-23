@@ -20,8 +20,7 @@ func BenchmarkIntegrate(b *testing.B) {
 		"x": {-100, 100},
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		result, _ := Integrate(f, kwargs)
 		_ = result
 	}
@@ -40,8 +39,7 @@ func BenchmarkIntegralAverage(b *testing.B) {
 		"x": {-100, 100},
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		result, _ := IntegralAverage(f, kwargs)
 		_ = result
 	}
@@ -49,8 +47,8 @@ func BenchmarkIntegralAverage(b *testing.B) {
 
 func BenchmarkRootRosenbrock(b *testing.B) {
 	initial := []float64{1.2, 0.8}
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+
+	for b.Loop() {
 		Root(rosenbrock, initial)
 	}
 }
@@ -62,10 +60,10 @@ func BenchmarkRootLargeSystem(b *testing.B) {
 	largeFunc := func(x []float64) []float64 {
 		f := make([]float64, len(x))
 		sum := 0.0
-		for i := 0; i < len(x); i++ {
+		for i := range x {
 			sum += x[i] * x[i]
 		}
-		for i := 0; i < len(x); i++ {
+		for i := range x {
 			f[i] = sum - 1.0
 			if i > 0 {
 				f[i] += x[i] - x[i-1]
@@ -75,12 +73,11 @@ func BenchmarkRootLargeSystem(b *testing.B) {
 	}
 
 	initial := make([]float64, n)
-	for i := 0; i < n; i++ {
+	for i := range n {
 		initial[i] = 0.5
 	}
 
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		Root(largeFunc, initial)
 	}
 }
