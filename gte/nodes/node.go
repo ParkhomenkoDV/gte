@@ -4,8 +4,8 @@ import su "github.com/ParkhomenkoDV/substance/substance"
 
 type Noder interface {
 	IsSolvable() bool
-	Predict(...su.Substance) []su.Substance
-	Calculate(...su.Substance) ([]su.Substance, error)
+	Predict([]su.Substance) []su.Substance
+	Calculate([]su.Substance) ([]su.Substance, error)
 	Validate()
 	IsReal()
 	Equations() []float64
@@ -13,11 +13,10 @@ type Noder interface {
 
 // Узел.
 type Node struct {
-	Name         string        `doc:"Название узла"`
-	Parameters   Parameterser  `doc:"Параметры узла"`
-	NInlets      uint          `doc:"Количество входящих потоков"`
-	NOutlets     uint          `doc:"Количество выходящих потоков"`
-	Requirements []Requirement `doc:"Требования к потоку"`
+	Name              string        `doc:"Название узла"`
+	Parameters        Parameterser  `doc:"Параметры узла"`
+	NInlets, NOutlets uint          `doc:"Количество входящих/выходящих потоков"`
+	Requirements      []Requirement `doc:"Требования к потоку"`
 }
 
 // Отбор необходимого количества входных веществ.

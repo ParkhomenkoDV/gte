@@ -25,7 +25,7 @@ type Rotor struct {
 	Parameters
 }
 
-func (r *Rotor) New(name string, parameters Parameters) Rotor {
+func New(name string, parameters Parameters) Rotor {
 	return Rotor{
 		Node: nodes.Node{
 			Name: name,

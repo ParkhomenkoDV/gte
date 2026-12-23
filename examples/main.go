@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/ParkhomenkoDV/gte/gte"
-	node "github.com/ParkhomenkoDV/gte/gte/nodes"
+	"github.com/ParkhomenkoDV/gte/gte/nodes"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/burner"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/channel"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/turbocompressor/rotor"
@@ -13,8 +13,8 @@ import (
 	td "github.com/ParkhomenkoDV/thermodynamics/thermodynamics"
 )
 
-func main() {
-	air := su.Substance{
+var (
+	air = su.Substance{
 		Name: "air",
 		Composition: map[string]float64{
 			"N2": 0.78, "O2": 0.21, "Ar": 0.009, "CO2": 0.0004,
@@ -47,12 +47,12 @@ func main() {
 					}
 					return 4187.0 * result
 				},
-				Args: map[string]struct{}{"TT": {}},
+				Args: su.NewFuncArgs("TT"),
 			},
 		},
 	}
 
-	kerosene := su.Substance{
+	kerosene = su.Substance{
 		Name: "kerosene",
 		Composition: map[string]float64{
 			"C": 0.85, "H": 0.15,
@@ -66,13 +66,14 @@ func main() {
 		},
 		Functions: su.Functions{},
 	}
+)
 
+func main() {
 	fmt.Printf("inlet: %+v \n", air)
-	//fmt.Printf("fuel: %+v \n", kerosene)
-	_ = kerosene
+	fmt.Printf("fuel: %+v \n", kerosene)
 
 	c := rotor.Rotor{
-		Node: node.Node{
+		Node: nodes.Node{
 			Name: "HPC",
 		},
 		Parameters: rotor.Parameters{EffEff: 0.85, PiPi: 6},
@@ -83,15 +84,19 @@ func main() {
 	fmt.Printf("outlet: %+v \n", outlet)
 
 	ch := channel.Channel{
-		Name:       "Ch",
+		Node: nodes.Node{
+			Name: "Ch",
+		},
 		Parameters: channel.Parameters{Titi: 1.05, Pipi: 0.95},
 	}
 	b := burner.Burner{
-		Name:       "B",
+		Node: nodes.Node{
+			Name: "B",
+		},
 		Parameters: burner.Parameters{Eff: 0.99, Pipi: 0.95},
 	}
 	t := rotor.Rotor{
-		Node: node.Node{
+		Node: nodes.Node{
 			Name: "HPT",
 		},
 		Parameters: rotor.Parameters{EffEff: 0.85, PiPi: 6},
