@@ -17,7 +17,7 @@ func BenchmarkNewSplitter(b *testing.B) {
 	}
 
 	for b.Loop() {
-		node := Splitter{
+		node := splitter{
 			Node: nodes.Node{
 				Name: "bench",
 			},

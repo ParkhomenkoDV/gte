@@ -14,7 +14,7 @@ func BenchmarkNewChannel(b *testing.B) {
 	}
 
 	for b.Loop() {
-		node := Channel{
+		node := channel{
 			Node: nodes.Node{
 				Name: "bench",
 			},

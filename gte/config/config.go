@@ -17,7 +17,7 @@ func New() *Config {
 		panic(err)
 	}
 
-	var parameters map[string]string
+	var parameters = make(map[string]string, 42)
 	if err = json.Unmarshal(data, &parameters); err != nil {
 		panic(err)
 	}

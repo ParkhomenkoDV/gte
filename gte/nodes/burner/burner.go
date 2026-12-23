@@ -7,13 +7,13 @@ type Parameters struct {
 	Pipi float64
 }
 
-type Burner struct {
+type burner struct {
 	nodes.Node
 	Parameters
 }
 
-func New(name string, parameters Parameters) Burner {
-	return Burner{
+func New(name string, parameters Parameters) burner {
+	return burner{
 		Node: nodes.Node{
 			Name: name,
 		},
@@ -21,10 +21,10 @@ func New(name string, parameters Parameters) Burner {
 	}
 }
 
-func (b *Burner) Predict() {
+func (b *burner) Predict() {
 
 }
 
-func (b *Burner) Calculate() {
+func (b *burner) Calculate() {
 
 }

@@ -20,13 +20,13 @@ func (p *Parameters) Map() map[string]float64 {
 	return map[string]float64{}
 }
 
-type Rotor struct {
+type rotor struct {
 	nodes.Node
 	Parameters
 }
 
-func New(name string, parameters Parameters) Rotor {
-	return Rotor{
+func New(name string, parameters Parameters) rotor {
+	return rotor{
 		Node: nodes.Node{
 			Name: name,
 		},
@@ -37,7 +37,7 @@ func New(name string, parameters Parameters) Rotor {
 // power = m * hcp * (T*_outlet - T*_inlet)
 // T*_outlet = T*_inlet * (1 + (pi* ** ((k-1) / k) - 1) / eff*)
 // pi* = P*_outlet / P*_inlet
-func (r *Rotor) Equations(x []float64, inlet, outlet su.Substance) []float64 {
+func (r *rotor) Equations(x []float64, inlet, outlet su.Substance) []float64 {
 	outlet_TT, outlet_PP := x[0], x[1]
 
 	ranges := map[string][2]float64{
@@ -57,11 +57,11 @@ func (r *Rotor) Equations(x []float64, inlet, outlet su.Substance) []float64 {
 	}
 }
 
-func (r *Rotor) IsSolvable(x []float64) bool {
+func (r *rotor) IsSolvable(x []float64) bool {
 	return false
 }
 
-func (r *Rotor) Calculate(inlets ...su.Substance) ([]su.Substance, error) {
+func (r *rotor) Calculate(inlets ...su.Substance) ([]su.Substance, error) {
 	if len(inlets) != 1 {
 		return []su.Substance{}, fmt.Errorf("len(inlets)=%v must be = 1", len(inlets))
 	}
@@ -146,10 +146,10 @@ func (r *Rotor) Calculate(inlets ...su.Substance) ([]su.Substance, error) {
 	return []su.Substance{outlet}, err
 }
 
-func (r *Rotor) Validate() {
+func (r *rotor) Validate() {
 
 }
 
-func (r *Rotor) IsReal() {
+func (r *rotor) IsReal() {
 
 }

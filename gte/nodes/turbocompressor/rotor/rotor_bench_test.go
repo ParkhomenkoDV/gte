@@ -56,7 +56,7 @@ func BenchmarkNewRotor(b *testing.B) {
 
 	b.ResetTimer()
 	for b.Loop() {
-		node := Rotor{
+		node := rotor{
 			Node: node.Node{
 				Name: "bench",
 			},
@@ -67,7 +67,7 @@ func BenchmarkNewRotor(b *testing.B) {
 }
 
 func BenchmarkRotorCalculate(b *testing.B) {
-	r := Rotor{
+	r := rotor{
 		Node: node.Node{
 			Name: "bench",
 		},

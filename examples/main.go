@@ -5,7 +5,6 @@ import (
 	"math"
 
 	"github.com/ParkhomenkoDV/gte/gte"
-	"github.com/ParkhomenkoDV/gte/gte/nodes"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/burner"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/channel"
 	"github.com/ParkhomenkoDV/gte/gte/nodes/turbocompressor/rotor"
@@ -72,35 +71,15 @@ func main() {
 	fmt.Printf("inlet: %+v \n", air)
 	fmt.Printf("fuel: %+v \n", kerosene)
 
-	c := rotor.Rotor{
-		Node: nodes.Node{
-			Name: "HPC",
-		},
-		Parameters: rotor.Parameters{EffEff: 0.85, PiPi: 6},
-	}
+	c := rotor.New("HPC", rotor.Parameters{EffEff: 0.85, PiPi: 6})
 	outlets, _ := c.Calculate(air)
 	outlet := outlets[0]
 
 	fmt.Printf("outlet: %+v \n", outlet)
 
-	ch := channel.Channel{
-		Node: nodes.Node{
-			Name: "Ch",
-		},
-		Parameters: channel.Parameters{Titi: 1.05, Pipi: 0.95},
-	}
-	b := burner.Burner{
-		Node: nodes.Node{
-			Name: "B",
-		},
-		Parameters: burner.Parameters{Eff: 0.99, Pipi: 0.95},
-	}
-	t := rotor.Rotor{
-		Node: nodes.Node{
-			Name: "HPT",
-		},
-		Parameters: rotor.Parameters{EffEff: 0.85, PiPi: 6},
-	}
+	ch := channel.New("Ch", channel.Parameters{Titi: 1.05, Pipi: 0.95})
+	b := burner.New("B", burner.Parameters{Eff: 0.99, Pipi: 0.95})
+	t := rotor.New("HPT", rotor.Parameters{EffEff: 0.85, PiPi: 6})
 
 	gte := gte.GTE{Name: "test"}
 

@@ -1,29 +1,40 @@
 package splitter
 
-import "github.com/ParkhomenkoDV/gte/gte/nodes"
+import (
+	"github.com/ParkhomenkoDV/gte/gte/nodes"
+	su "github.com/ParkhomenkoDV/substance/substance"
+)
 
 type Parameters struct {
 	Splits []float64
 }
 
-type Splitter struct {
+type splitter struct {
 	nodes.Node
 	Parameters
 }
 
-func New(name string, parameters Parameters) Splitter {
-	return Splitter{
+func New(name string, parameters Parameters) splitter {
+	return splitter{
 		Node: nodes.Node{
-			Name: name,
+			Name:    name,
+			NInlets: 1, NOutlets: 0,
 		},
 		Parameters: parameters,
 	}
 }
 
-func (s *Splitter) Predict() {
+func (s *splitter) Predict(inlets []su.Substance) []su.Substance {
+	inlet := s.GetInlets(inlets)[s.NInlets-1]
 
+	outlet := su.Substance{
+		Name:       inlet.Name,
+		Parameters: su.Parameters{},
+	}
+
+	return []su.Substance{outlet}
 }
 
-func (s *Splitter) Calculate() {
-
+func (s *splitter) Calculate(inlets []su.Substance) []su.Substance {
+	return s.Predict(inlets)
 }

@@ -7,13 +7,13 @@ type Parameters struct {
 	Pipi float64
 }
 
-type Channel struct {
+type channel struct {
 	nodes.Node
 	Parameters
 }
 
-func New(name string, parameters Parameters) Channel {
-	return Channel{
+func New(name string, parameters Parameters) channel {
+	return channel{
 		Node: nodes.Node{
 			Name: name,
 		},
@@ -21,10 +21,10 @@ func New(name string, parameters Parameters) Channel {
 	}
 }
 
-func (ch *Channel) Predict() {
+func (ch *channel) Predict() {
 
 }
 
-func (ch *Channel) Calculate() {
+func (ch *channel) Calculate() {
 
 }

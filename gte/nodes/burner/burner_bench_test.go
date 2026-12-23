@@ -14,7 +14,7 @@ func BenchmarkNewBurner(b *testing.B) {
 	}
 
 	for b.Loop() {
-		node := Burner{
+		node := burner{
 			Node: nodes.Node{
 				Name: "bench",
 			},
