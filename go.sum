@@ -1,0 +1,6 @@
+github.com/ParkhomenkoDV/substance v0.0.0-20261223074357-e9d56a9d2b11 h1:83oqlCBlpHXj/rEowu3BOFWlODrRJ6+eZ39E6FEVYMs=
+github.com/ParkhomenkoDV/substance v0.0.0-20261223074357-e9d56a9d2b11/go.mod h1:4aJrtE8yeMk95fRv+/pUFXxq3eDb9Wom3qp8SPoXmhc=
+github.com/ParkhomenkoDV/thermodynamics v0.0.0-20260616124537-de38c7331030 h1:Ze24ffK+s6szl9fuMdPWGL802q6Qp8H2XPBt72evk9k=
+github.com/ParkhomenkoDV/thermodynamics v0.0.0-20260616124537-de38c7331030/go.mod h1:uV6HbgL/T8nudcHVOUuS8xed12TlVquqgnIAVf1PEKA=
+gonum.org/v1/gonum v0.18.0 h1:orTSdp4P6z1ytfyfx7SDyaIyDYudkH/xe2RwhbFa1I4=
+gonum.org/v1/gonum v0.18.0/go.mod h1:WnP++6C07QZ1rOJvMA15uOyV08LHMq8u+PsVCYtaX2I=
